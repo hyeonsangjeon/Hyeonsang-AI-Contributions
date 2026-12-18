@@ -1,0 +1,52 @@
+name: Publish portfolio
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build -- --base=https://hyeonsangjeon.com/
+      - name: Check published pages
+        run: |
+          test -s dist/sitemap.xml
+          test -s dist/skills/index.html
+          test -s dist/projects/hadoop/index.html
+          grep -q 'Data &amp; AI Platform' dist/projects/hadoop/index.html
+          grep -q 'Katib' dist/projects/hadoop/index.html
+          for name in masking-engine mobile-billing iot-control telecom-api; do
+            test -s "dist/projects/$name/index.html"
+          done
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

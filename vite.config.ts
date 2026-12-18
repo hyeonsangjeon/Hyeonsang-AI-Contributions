@@ -17,7 +17,7 @@ const person = {
 
 function metadata(page: Page, url: string) {
   const {title, description} = pageInfo(page, false)
-  return [
+  const tags = [
     createElement('title', null, title),
     createElement('meta', {name:'description', content:description}),
     createElement('link', {rel:'canonical', href:url}),
@@ -25,7 +25,13 @@ function metadata(page: Page, url: string) {
     createElement('meta', {property:'og:description', content:description}),
     createElement('meta', {property:'og:url', content:url}),
     createElement('script', {type:'application/ld+json'}, JSON.stringify(person)),
-  ].map(tag => renderToStaticMarkup(tag)).join('\n    ')
+  ]
+  if (url === 'https://hyeonsangjeon.com/') {
+    tags.push(createElement('meta', {
+      name: 'google-site-verification', content: '2wRsw_-plX7Mi0K5YUJnGjG8rjQJb0HEd4Lp0Ey4vaI',
+    }))
+  }
+  return tags.map(tag => renderToStaticMarkup(tag)).join('\n    ')
 }
 
 // Render the same React tree as the client, using the final Vite asset names.

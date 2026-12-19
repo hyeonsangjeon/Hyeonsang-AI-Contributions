@@ -76,6 +76,10 @@ function portfolioPages(): Plugin {
         if (!path) index.source = source
         else this.emitFile({type:'asset',fileName:path + 'index.html',source})
       }
+      if (base === 'https://hyeonsangjeon.com/') {
+        const fileName = 'naver807334f973a99da9e55a84850c42ebf3.html'
+        this.emitFile({type:'asset', fileName, source:'naver-site-verification: ' + fileName})
+      }
       // Use the deployment URL supplied via vite build --base, never a guessed hostname.
       if (base.startsWith('https://')) {
         const items = urls.map(url => `  <url><loc>${url.replaceAll('&','&amp;')}</loc></url>`)

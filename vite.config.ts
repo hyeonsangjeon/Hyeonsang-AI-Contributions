@@ -28,6 +28,9 @@ function metadata(page: Page, url: string) {
   ]
   if (url === 'https://hyeonsangjeon.com/') {
     tags.push(createElement('meta', {
+      name: 'naver-site-verification', content: '303e19df388423c8622519ba42d36a3a92502235',
+    }))
+    tags.push(createElement('meta', {
       name: 'google-site-verification', content: '2wRsw_-plX7Mi0K5YUJnGjG8rjQJb0HEd4Lp0Ey4vaI',
     }))
   }

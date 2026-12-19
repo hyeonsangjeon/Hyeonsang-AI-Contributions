@@ -23,6 +23,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build -- --base=https://hyeonsangjeon.com/
+        env:
+          VITE_GA_MEASUREMENT_ID: ${{ vars.VITE_GA_MEASUREMENT_ID }}
       - name: Check published pages
         run: |
           test -s dist/sitemap.xml

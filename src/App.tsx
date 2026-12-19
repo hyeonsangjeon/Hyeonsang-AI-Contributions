@@ -8,6 +8,7 @@ import { skills, type Selection } from './skills'
 import { projectPath, projects } from './projects'
 import { useMorph } from './useMorph'
 import { currentPage, pageAt, pageInfo, pagePath, type Page } from './pages'
+import { saveChoice, selectArchive, trackLink, trackPage, watchChoice, type Choice } from './analytics'
 
 const topics = ['all','talk','writing','project'] as const
 const collections = [
@@ -118,6 +119,7 @@ export default function App({initialPage, english = false, mark}: {
 }) {
   const [en,setEn] = useState(english)
   const [page,setPage] = useState(initialPage)
+  const [choice,setChoice] = useState<Choice | null | undefined>(undefined)
   const entry = entries.find(item => item.project === page && !item.milestone)
   const mapOpen = page === 'skills'
   const [selection, setSelection] = useState<Selection>({mode:'Layers', skill:'Kubernetes'})
@@ -184,6 +186,7 @@ export default function App({initialPage, english = false, mark}: {
     localStorage.setItem('lang',en ? 'en' : 'ko')
   },[en])
   useEffect(() => { setMenu(false) }, [phase])
+  useEffect(() => watchChoice(setChoice), [])
 
   // Keep filters in memory when visiting a project or stepping back from the map.
   useEffect(() => {
@@ -205,7 +208,8 @@ export default function App({initialPage, english = false, mark}: {
     }
     document.querySelector<HTMLMetaElement>('meta[name=description]')!.content = description
     document.querySelector<HTMLLinkElement>('link[rel=canonical]')!.href = url
-  }, [page, en])
+    if (choice === 'allow') trackPage(url)
+  }, [page, en, choice])
   useLayoutEffect(() => {
     if (mapOpen && location.hash === '#software') setSelection({mode:'Layers', skill:'Java'})
   }, [])
@@ -260,9 +264,27 @@ export default function App({initialPage, english = false, mark}: {
     setCategory('all')
   }
   function toggleView(id: Company | Collection['id']) {
+    const selected = companyViews.find(item => item.id === id)
+    if (view !== id) selectArchive(selected ? 'company' : 'collection', selected?.name ?? id)
     setView(view === id ? 'year' : id)
     setCategory('all')
   }
+  function consent(value: Choice) {
+    saveChoice(value)
+    setChoice(value)
+  }
+  const privacy = choice !== undefined && <aside className="analytics-choice" aria-label={t('방문 통계 설정','Analytics settings')}>
+    <div>
+      {t('Google Analytics 쿠키로 유입 경로, 페이지 조회와 클릭을 분석합니다.',
+        'Google Analytics uses cookies to measure traffic sources, page views and clicks.')}
+      {' '}{t('소개에서 변경할 수 있어요.', 'Change this in About.')}
+      {' '}<a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noreferrer">{t('자세히 보기','Learn more')}</a>
+    </div>
+    <div role="group" aria-label={t('분석 쿠키','Analytics cookies')}>
+      <button aria-pressed={choice === 'deny'} onClick={() => consent('deny')}>{t('거절','Decline')}</button>
+      <button aria-pressed={choice === 'allow'} onClick={() => consent('allow')}>{t('허용','Allow')}</button>
+    </div>
+  </aside>
   const nav = <>
     {archive || detail ? <>
       <button className={entry ? 'current' : undefined} onClick={() => detail ? leaveProject('archive') : navigate('all')}>{t('아카이브','Archive')}</button>
@@ -301,6 +323,7 @@ export default function App({initialPage, english = false, mark}: {
   return <main ref={root} className={mapOpen ? 'skill-page' : entry ? 'project-page' : undefined} tabIndex={detail ? -1 : undefined}
     onClick={event => {
       const link = (event.target as Element).closest('a')
+      if (link && !event.defaultPrevented) trackLink(link)
       if (event.defaultPrevented || !link || link.target || link.hasAttribute('download') || link.origin !== location.origin ||
           event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
       const next = pageAt(link.pathname)
@@ -313,6 +336,7 @@ export default function App({initialPage, english = false, mark}: {
       else history.pushState(mapOpen ? {fromMap:true} : null, '', link.href)
       setPage(next)
     }}>
+    {choice === null && privacy}
     {mapOpen ? <SkillMap en={en} selection={selection} select={setSelection} openRecord={() => open('record')}
       openSoftware={() => open('software')}>{header}</SkillMap>
     : entry?.project ? <ProjectDetail key={entry.project} id={entry.project} entry={entry} en={en}
@@ -437,6 +461,7 @@ export default function App({initialPage, english = false, mark}: {
           <p>{t('AI 에이전트를 만들고, 실제 업무에서 모델의 품질과 비용을 측정합니다. 실험 결과는 코드와 글, 발표로 공유합니다.',
             'I build AI agents and measure how models perform on real work, including what they cost. I share the results through code, articles and talks.')}</p>
           <Contacts />
+          {privacy}
         </div>}
       </div>
     </dialog>}

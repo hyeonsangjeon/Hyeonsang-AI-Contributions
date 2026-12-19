@@ -18,11 +18,11 @@ export function useMorph(selectedYears: number[], paused: boolean) {
     return track.current!.offsetHeight - canvas.current!.parentElement!.offsetHeight
   }
   function goTo(archive: boolean, instant = false) {
-    window.scrollTo({ top: archive ? distance() : 0,
+    window.scrollTo({ top: archive ? track.current!.offsetTop + distance() : 0,
       behavior: instant || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   }
   function expand() {
-    window.scrollTo({top: distance()*.5, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    window.scrollTo({top: track.current!.offsetTop + distance()*.5, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
   }
   function highlight(index: number) {
     hover.current = index < 0 ? -1 : index / (years.length - 1)
@@ -56,7 +56,7 @@ export function useMorph(selectedYears: number[], paused: boolean) {
     redraw.current = request
     function draw(now: number) {
       frame = 0
-      const p = clamp(scrollY / distance())
+      const p = clamp((scrollY - track.current!.offsetTop) / distance())
       const ratio = reduced.matches ? Math.round(p*2)/2 : p
       // Only pace the idle wave. Scroll and timeline interactions stay immediate.
       if (mobile.matches && !reduced.matches && ratio < .38 && ratio === prev && now - time < 32) {
@@ -78,7 +78,7 @@ export function useMorph(selectedYears: number[], paused: boolean) {
         setPhase(ratio < .2 ? 'home' : ratio < .77 ? 'layers' : 'archive')
         prev = ratio
       }
-      if (!scene || scrollY > track.current!.offsetHeight) return
+      if (!scene || scrollY > track.current!.offsetTop + track.current!.offsetHeight) return
       if (!reduced.matches) {
         if (ratio < 1) phase += dt * .00056
         for (let i=0; i<2; i++) pointer[i] += (target[i]-pointer[i]) * (1-Math.exp(-dt/135))

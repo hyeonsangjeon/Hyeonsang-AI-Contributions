@@ -1,5 +1,6 @@
 .skill-page { min-height: 100svh; outline: none; }
 .skill-map {
+  position: relative;
   --end: 1;
   --mast: clamp(58px, 7.8svh, 84px);
   --accent: #d84006;

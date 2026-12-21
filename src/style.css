@@ -208,24 +208,16 @@ input { width: 100%; border: 0; padding: 1em .2em; font-size: 1.2em; border-bott
 .bio h3 { font: 700 48px/1.15 var(--display); }
 .bio .contacts { justify-content: start; }
 .analytics-choice {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px 20px;
+  display: flex; flex-direction: column; gap: 8px; margin-top: 1.25em; padding-top: 1em;
   color: #232327; background: white; font: 14px/1.45 'Pretendard Variable', Arial, sans-serif;
   border-top: 1px solid var(--rule); word-break: keep-all; overflow-wrap: anywhere;
 }
-main > .analytics-choice {
-  padding: 9px var(--page); border: 0; border-bottom: 1px solid var(--rule);
-}
-.bio .analytics-choice { margin-top: 1.25em; padding-top: 1em; }
 .analytics-choice a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
 .analytics-choice [role=group] { display: flex; gap: 8px; }
 .analytics-choice button {
-  min-width: 78px; min-height: 40px; border: 1px solid #96969c; border-radius: 4px; font-weight: 650;
+  flex: 1; min-height: 40px; border: 1px solid #96969c; border-radius: 4px; font-weight: 650;
 }
 .analytics-choice button:hover, .analytics-choice button[aria-pressed=true] { color: white; background: var(--blue); border-color: var(--blue); }
-@media(max-width:700px) {
-  .analytics-choice { flex-direction: column; align-items: stretch; }
-  .analytics-choice button { flex: 1; }
-}
 @media (hover:hover) {
   a:hover, .recent a.row:hover, header button:hover, .contacts a:hover { color: var(--blue); }
   .years button:hover, .views button:hover, .filters button:enabled:hover, .catalog a:hover, .back:hover { color: var(--orange); }

@@ -119,7 +119,7 @@ export default function App({initialPage, english = false, mark}: {
 }) {
   const [en,setEn] = useState(english)
   const [page,setPage] = useState(initialPage)
-  const [choice,setChoice] = useState<Choice | null | undefined>(undefined)
+  const [choice,setChoice] = useState<Choice>()
   const entry = entries.find(item => item.project === page && !item.milestone)
   const mapOpen = page === 'skills'
   const [selection, setSelection] = useState<Selection>({mode:'Layers', skill:'Kubernetes'})
@@ -208,7 +208,7 @@ export default function App({initialPage, english = false, mark}: {
     }
     document.querySelector<HTMLMetaElement>('meta[name=description]')!.content = description
     document.querySelector<HTMLLinkElement>('link[rel=canonical]')!.href = url
-    if (choice === 'allow') trackPage(url)
+    if (choice) trackPage(url, choice)
   }, [page, en, choice])
   useLayoutEffect(() => {
     if (mapOpen && location.hash === '#software') setSelection({mode:'Layers', skill:'Java'})
@@ -275,14 +275,14 @@ export default function App({initialPage, english = false, mark}: {
   }
   const privacy = choice !== undefined && <aside className="analytics-choice" aria-label={t('방문 통계 설정','Analytics settings')}>
     <div>
-      {t('Google Analytics 쿠키로 유입 경로, 페이지 조회와 클릭을 분석합니다.',
-        'Google Analytics uses cookies to measure traffic sources, page views and clicks.')}
-      {' '}{t('소개에서 변경할 수 있어요.', 'Change this in About.')}
+      {t('기본 설정은 분석 쿠키 없이 Google Analytics에 페이지 조회를 전송합니다. 쿠키를 허용하면 클릭과 다운로드도 집계합니다.',
+        'By default, Google Analytics receives page views without analytics cookies. Allow cookies to include clicks and downloads.')}
       {' '}<a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noreferrer">{t('자세히 보기','Learn more')}</a>
     </div>
-    <div role="group" aria-label={t('분석 쿠키','Analytics cookies')}>
-      <button aria-pressed={choice === 'deny'} onClick={() => consent('deny')}>{t('거절','Decline')}</button>
-      <button aria-pressed={choice === 'allow'} onClick={() => consent('allow')}>{t('허용','Allow')}</button>
+    <div role="group" aria-label={t('방문 통계','Visitor analytics')}>
+      <button aria-pressed={choice === 'deny'} onClick={() => consent('deny')}>{t('끄기','Off')}</button>
+      <button aria-pressed={choice === 'views'} onClick={() => consent('views')}>{t('쿠키 없이','No cookies')}</button>
+      <button aria-pressed={choice === 'allow'} onClick={() => consent('allow')}>{t('쿠키 허용','Allow cookies')}</button>
     </div>
   </aside>
   const nav = <>
@@ -336,7 +336,6 @@ export default function App({initialPage, english = false, mark}: {
       else history.pushState(mapOpen ? {fromMap:true} : null, '', link.href)
       setPage(next)
     }}>
-    {choice === null && privacy}
     {mapOpen ? <SkillMap en={en} selection={selection} select={setSelection} openRecord={() => open('record')}
       openSoftware={() => open('software')}>{header}</SkillMap>
     : entry?.project ? <ProjectDetail key={entry.project} id={entry.project} entry={entry} en={en}

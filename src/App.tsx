@@ -7,7 +7,7 @@ import SkillMap from './SkillMap'
 import { skills, type Selection } from './skills'
 import { projectPath, projects } from './projects'
 import { useMorph } from './useMorph'
-import { currentPage, pageAt, pageInfo, pagePath, type Page } from './pages'
+import { currentPage, isEnglishHome, pageAt, pageInfo, pagePath, type Page } from './pages'
 import { saveChoice, selectArchive, trackLink, trackPage, watchChoice, type Choice } from './analytics'
 
 const topics = ['all','talk','writing','project'] as const
@@ -183,8 +183,15 @@ export default function App({initialPage, english = false, mark}: {
     : results.some(item => item.track === 'sk') ? 'SK C&C' : t('연구','Research')
   useEffect(() => {
     document.documentElement.lang = en ? 'en' : 'ko'
-    localStorage.setItem('lang',en ? 'en' : 'ko')
   },[en])
+  // Following an English link should not overwrite the visitor's language preference.
+  function toggleLanguage() {
+    if (isEnglishHome()) {
+      history.replaceState(history.state, '', new URL('./' + location.search + location.hash, document.baseURI))
+    }
+    setEn(!en)
+    localStorage.setItem('lang', en ? 'ko' : 'en')
+  }
   useEffect(() => { setMenu(false) }, [phase])
   useEffect(() => watchChoice(setChoice), [])
 
@@ -194,13 +201,14 @@ export default function App({initialPage, english = false, mark}: {
       dialog.current?.close()
       setMenu(false)
       setPage(currentPage())
+      if (isEnglishHome()) setEn(true)
     }
     window.addEventListener('popstate', sync)
     return () => window.removeEventListener('popstate', sync)
   }, [])
   useEffect(() => {
     const {title, description} = pageInfo(page, en)
-    const url = new URL(pagePath(page), document.baseURI).href
+    const url = new URL(isEnglishHome() ? 'en/' : pagePath(page), document.baseURI).href
     document.title = title
     const tags = { 'og:title': title, 'og:description': description, 'og:url': url, 'og:locale': en ? 'en_US' : 'ko_KR' }
     for (const [property, content] of Object.entries(tags)) {
@@ -313,7 +321,7 @@ export default function App({initialPage, english = false, mark}: {
           </a>
           <nav className={menu ? 'open' : ''}>{nav}</nav>
           <button className="icon" aria-label={search} title={search} onClick={() => open('search')}><Search /></button>
-          <button className="lang" onClick={() => setEn(!en)} aria-label={t('English','한국어')}>
+          <button className="lang" onClick={toggleLanguage} aria-label={t('English','한국어')}>
             <b className={en ? '' : 'active'}>KO</b> / <b className={en ? 'active' : ''}>EN</b>
           </button>
           <button className="icon mobile" aria-label={t('메뉴','Menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}>

@@ -15,8 +15,8 @@ const person = {
   sameAs: [profile.github, profile.linkedin],
 }
 
-function metadata(page: Page, url: string) {
-  const {title, description} = pageInfo(page, false)
+function metadata(page: Page, url: string, english = false) {
+  const {title, description} = pageInfo(page, english)
   const tags = [
     createElement('title', null, title),
     createElement('meta', {name:'description', content:description}),
@@ -62,20 +62,23 @@ function portfolioPages(): Plugin {
         return base + file.fileName
       }
       const mark = asset('mark.svg')
-      const urls = []
-      for (const page of pages) {
-        const path = page === 'home' ? '' : pagePath(page)
+      const urls: string[] = []
+      const renderPage = (page: Page, path: string, english = false) => {
         const url = base + path
         urls.push(url)
         const root = base === './' && path ? '../'.repeat(path.split('/').length - 1) : base
-        const body = renderToString(createElement(App, {initialPage:page, mark}))
-        const source = template
+        const body = renderToString(createElement(App, {initialPage:page, mark, english}))
+        const html = english ? template.replace('<html lang="ko"', '<html lang="en"')
+          .replace('content="ko_KR"', 'content="en_US"') : template
+        const source = html
           .replace('<base href="/"', `<base href="${root}"`)
-          .replace('<!--page-meta-->', () => metadata(page, url))
+          .replace('<!--page-meta-->', () => metadata(page, url, english))
           .replace('<div id="root"><!--page-body-->', () => `<div id="root" data-page="${page}">${body}`)
         if (!path) index.source = source
         else this.emitFile({type:'asset',fileName:path + 'index.html',source})
       }
+      for (const page of pages) renderPage(page, page === 'home' ? '' : pagePath(page))
+      renderPage('home', 'en/', true)
       if (base === 'https://hyeonsangjeon.com/') {
         const fileName = 'naver807334f973a99da9e55a84850c42ebf3.html'
         this.emitFile({type:'asset', fileName, source:'naver-site-verification: ' + fileName})

@@ -3,6 +3,10 @@ import { projects, projectPath, type ProjectId } from './projects'
 export const pages = ['home', 'skills', ...Object.keys(projects) as ProjectId[]] as const
 export type Page = typeof pages[number]
 
+export function isEnglishHome() {
+  return location.pathname.replace(/index\.html$/, '') === new URL('en/', document.baseURI).pathname
+}
+
 export function pagePath(page: Page) {
   if (page === 'home') return './'
   return page === 'skills' ? 'skills/' : projectPath(page)

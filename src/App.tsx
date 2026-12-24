@@ -8,7 +8,7 @@ import { skills, type Selection } from './skills'
 import { projectPath, projects } from './projects'
 import { useMorph } from './useMorph'
 import { currentPage, isEnglishHome, pageAt, pageInfo, pagePath, type Page } from './pages'
-import { saveChoice, selectArchive, trackLink, trackPage, watchChoice, type Choice } from './analytics'
+import { selectArchive, trackLink, trackPage, watchChoice, type Choice } from './analytics'
 
 const topics = ['all','talk','writing','project'] as const
 const collections = [
@@ -277,22 +277,6 @@ export default function App({initialPage, english = false, mark}: {
     setView(view === id ? 'year' : id)
     setCategory('all')
   }
-  function consent(value: Choice) {
-    saveChoice(value)
-    setChoice(value)
-  }
-  const privacy = choice !== undefined && <aside className="analytics-choice" aria-label={t('방문 통계 설정','Analytics settings')}>
-    <div>
-      {t('기본 설정은 분석 쿠키 없이 Google Analytics에 페이지 조회를 전송합니다. 쿠키를 허용하면 클릭과 다운로드도 집계합니다.',
-        'By default, Google Analytics receives page views without analytics cookies. Allow cookies to include clicks and downloads.')}
-      {' '}<a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noreferrer">{t('자세히 보기','Learn more')}</a>
-    </div>
-    <div role="group" aria-label={t('방문 통계','Visitor analytics')}>
-      <button aria-pressed={choice === 'deny'} onClick={() => consent('deny')}>{t('끄기','Off')}</button>
-      <button aria-pressed={choice === 'views'} onClick={() => consent('views')}>{t('쿠키 없이','No cookies')}</button>
-      <button aria-pressed={choice === 'allow'} onClick={() => consent('allow')}>{t('쿠키 허용','Allow cookies')}</button>
-    </div>
-  </aside>
   const nav = <>
     {archive || detail ? <>
       <button className={entry ? 'current' : undefined} onClick={() => detail ? leaveProject('archive') : navigate('all')}>{t('아카이브','Archive')}</button>
@@ -468,7 +452,6 @@ export default function App({initialPage, english = false, mark}: {
           <p>{t('AI 에이전트를 만들고, 실제 업무에서 모델의 품질과 비용을 측정합니다. 실험 결과는 코드와 글, 발표로 공유합니다.',
             'I build AI agents and measure how models perform on real work, including what they cost. I share the results through code, articles and talks.')}</p>
           <Contacts />
-          {privacy}
         </div>}
       </div>
     </dialog>}

@@ -67,11 +67,6 @@ function setMode(next: Choice) {
   mode = next
 }
 
-export function saveChoice(value: Choice) {
-  try { localStorage.setItem(preference, value) } catch { /* Use this page's choice only. */ }
-  if (value === 'deny') setMode(value)
-}
-
 export function watchChoice(update: (choice: Choice) => void) {
   if (!analyticsAvailable()) return
   const sync = (event?: StorageEvent) => {
